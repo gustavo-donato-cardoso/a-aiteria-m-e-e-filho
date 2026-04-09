@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Açaiteria Mãe e Filho</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Arial', sans-serif;
+      color: #ffffff;
+      min-height: 100vh;
+    }
+
+    /* TELA INICIAL */
+    .home {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.70)),
+                  url('https://source.unsplash.com/1600x900/?acai') center/cover no-repeat;
+      position: relative;
+    }
+    .home::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, rgba(75, 0, 130, 0.65), rgba(0, 0, 80, 0.75));
+    }
+    .home-content {
+      position: relative;
+      z-index: 2;
+    }
+    .home h1 {
+      font-size: 4.8rem;
+      margin-bottom: 15px;
+      text-shadow: 0 6px 15px rgba(0,0,0,0.9);
+      color: #ffffff;
+      letter-spacing: 2px;
+    }
+    .home p {
+      font-size: 1.9rem;
+      margin-bottom: 45px;
+      font-weight: 300;
+      color: #ffffff;
+      text-shadow: 0 3px 10px rgba(0,0,0,0.8);
+    }
+    .btn-pedido {
+      background: linear-gradient(135deg, #e63939, #c1121f);
+      color: white;
+      padding: 18px 55px;
+      font-size: 1.7rem;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 10px 25px rgba(230, 57, 57, 0.5);
+      font-weight: 600;
+    }
+    .btn-pedido:hover {
+      background: linear-gradient(135deg, #c1121f, #e63939);
+      transform: scale(1.1);
+      box-shadow: 0 15px 35px rgba(230, 57, 57, 0.7);
+    }
+
+    /* CARDÁPIO */
+    .cardapio {
+      display: none;
+      padding: 40px 20px;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #4b0082, #2a1a4d);
+    }
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .cardapio h2 {
+      text-align: center;
+      font-size: 3rem;
+      margin-bottom: 40px;
+      color: #ffffff;
+    }
+    .section-title {
+      text-align: center;
+      color: #ffffff;
+      margin: 40px 0 25px;
+      font-size: 2rem;
+    }
+
+    /* Sabores */
+    .sabores {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 25px;
+      margin-bottom: 50px;
+    }
+    .sabor-card {
+      background: #3a2a5f;
+      border-radius: 15px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .sabor-card:hover {
+      transform: scale(1.05);
+    }
+    .sabor-card img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+    }
+    .sabor-info {
+      padding: 20px;
+      text-align: center;
+    }
+    .sabor-info h3, .sabor-info p {
+      color: #ffffff;
+    }
+
+    /* Tamanhos */
+    .tamanhos {
+      display: none;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 30px;
+      margin-bottom: 50px;
+    }
+    .tamanho-card {
+      background: #3a2a5f;
+      padding: 20px;
+      border-radius: 15px;
+      text-align: center;
+      width: 220px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .tamanho-card:hover {
+      background: #8a4fff;
+      transform: translateY(-10px);
+    }
+    .tamanho-card img {
+      width: 100%;
+      height: 180px;
+      object-fit: contain;
+      margin-bottom: 15px;
+    }
+    .tamanho-card h3, .tamanho-card p {
+      color: #ffffff;
+    }
+    .preco {
+      font-size: 1.5rem;
+      color: #b5ff9e;
+      font-weight: bold;
+    }
+
+    /* Complementos */
+    .complementos {
+      display: none;
+      margin-top: 40px;
+    }
+    .complementos h3 {
+      text-align: center;
+      font-size: 2.2rem;
+      margin-bottom: 30px;
+      color: #ffffff;
+    }
+    .complemento-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+    }
+    .complemento-item {
+      background: #3a2a5f;
+      padding: 15px;
+      border-radius: 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s;
+      color: #ffffff;
+    }
+    .complemento-item:hover {
+      background: #8a4fff;
+    }
+    .complemento-item.selecionado {
+      background: #8a4fff;
+      box-shadow: 0 0 15px rgba(138, 79, 255, 0.6);
+    }
+    .complemento-item span {
+      display: block;
+      font-size: 0.95rem;
+      color: #b5ff9e;
+      margin-top: 5px;
+    }
+
+    /* Resumo */
+    .resumo {
+      margin-top: 50px;
+      background: rgba(0, 0, 0, 0.4);
+      padding: 25px;
+      border-radius: 15px;
+      text-align: center;
+    }
+    .resumo h3 {
+      color: #ffffff;
+      margin-bottom: 15px;
+    }
+    #total {
+      font-size: 2rem;
+      color: #b5ff9e;
+      font-weight: bold;
+    }
+
+    /* Botão Finalizar Compra */
+    #btn-finalizar {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: #4ade80;
+      color: #000000;
+      padding: 16px 32px;
+      font-size: 1.4rem;
+      font-weight: bold;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 8px 25px rgba(74, 222, 128, 0.5);
+      transition: all 0.3s;
+      display: none;
+      z-index: 1000;
+    }
+    #btn-finalizar:hover {
+      background: #22c55e;
+      transform: scale(1.08);
+    }
+
+    .back-btn {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      background: #8a4fff;
+      color: white;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      z-index: 100;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TELA INICIAL -->
+  <div id="home" class="home">
+    <div class="home-content">
+      <h1>Açaiteria Mãe e Filho</h1>
+      <p>O melhor açaí da cidade, feito com amor!</p>
+      <button class="btn-pedido" onclick="irParaCardapio()">FAZER PEDIDO</button>
+    </div>
+  </div>
+
+  <!-- TELA DO CARDÁPIO -->
+  <div id="cardapio" class="cardapio">
+    <button class="back-btn" onclick="voltarParaHome()">← Voltar</button>
+  
+    <div class="container">
+      <h2>Nosso Cardápio</h2>
+
+      <h3 class="section-title">1. Escolha o Sabor do Açaí</h3>
+      <div class="sabores" id="sabores">
+        <div class="sabor-card" onclick="selecionarSabor(this)">
+          <img src="https://img.freepik.com/fotos-premium/rodelas-de-acai-e-banana-em-copo-plastico_255669-2621.jpg" alt="Tradicional">
+          <div class="sabor-info">
+            <h3>Açaí Tradicional</h3>
+            <p>Açaí puro com banana</p>
+          </div>
+        </div>
+        <div class="sabor-card" onclick="selecionarSabor(this)">
+          <img src="https://media.istockphoto.com/id/1454467109/pt/foto/acai-in-plastic-cup-with-strawberry-banana-granola-and-condensed-milk-brazilian-popular-food.jpg?s=1024x1024&w=is&k=20&c=XATkyAMdtZwlbLQ_xcH75cTm-jRVVHjgU973jmP8ROE=" alt="Morango">
+          <div class="sabor-info">
+            <h3>Açaí com Morango</h3>
+            <p>Morango fresco + granola</p>
+          </div>
+        </div>
+        <div class="sabor-card" onclick="selecionarSabor(this)">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTT2mK3n-A-QU9w2ieUfr39p_jzu0z2tFi0IQ&s" alt="Nutella">
+          <div class="sabor-info">
+            <h3>Açaí Nutella</h3>
+            <p>Nutella + banana + leite em pó</p>
+          </div>
+        </div>
+        <div class="sabor-card" onclick="selecionarSabor(this)">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRbx3nbFld2UJinFnABow0WRCgODBLfsBg9IA&s" alt="Especial">
+          <div class="sabor-info">
+            <h3>Açaí Especial da Casa</h3>
+            <p>Morango, kiwi, granola e leite condensado</p>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="section-title" id="titulo-tamanho" style="display:none;">2. Escolha o Tamanho do Copo</h3>
+      <div class="tamanhos" id="tamanhos">
+        <div class="tamanho-card" onclick="selecionarTamanho(this)" data-preco="12.90">
+          <img src="https://cdn.awsli.com.br/600x600/515/515184/produto/119389531/site-cpjhoe.jpg" alt="Pequeno">
+          <h3>Pequeno</h3>
+          <p>300ml</p>
+          <p class="preco">R$ 12,90</p>
+        </div>
+        <div class="tamanho-card" onclick="selecionarTamanho(this)" data-preco="16.90">
+          <img src="https://cdn.awsli.com.br/800x800/515/515184/produto/122330430/site-dmcwae.jpg" alt="Médio">
+          <h3>Médio</h3>
+          <p>500ml</p>
+          <p class="preco">R$ 16,90</p>
+        </div>
+        <div class="tamanho-card" onclick="selecionarTamanho(this)" data-preco="21.90">
+          <img src="https://http2.mlstatic.com/D_NQ_NP_667630-MLB78561284992_082024-O.webp" alt="Grande">
+          <h3>Grande</h3>
+          <p>700ml</p>
+          <p class="preco">R$ 21,90</p>
+        </div>
+      </div>
+
+      <div class="complementos" id="complementos">
+        <h3>3. Escolha seus Complementos</h3>
+        <div class="complemento-grid">
+          <div class="complemento-item" onclick="toggleComplemento(this)" data-preco="3.00">Granola <span>+ R$ 3,00</span></div>
+          <div class="complemento-item" onclick="toggleComplemento(this)" data-preco="2.50">Banana <span>+ R$ 2,50</span></div>
+          <div class="complemento-item" onclick="toggleComplemento(this)" data-preco="4.00">Morango <span>+ R$ 4,00</span></div>
+          <div class="complemento-item" onclick="toggleComplemento(this)" data-preco="4.00">Kiwi <span>+ R$ 4,00</span></div>
+          <div class="complemento-item" onclick="toggleComplemento(this)" data-preco="3.00">Leite em Pó <span>+ R$ 3,00</span></div>
+          <div class="complemento-item" onclick="toggleComplemento(this)" data-preco="6.00">Nutella <span>+ R$ 6,00</span></div>
+          <div class="complemento-item" onclick="toggleComplemento(this)" data-preco="4.50">Leite Condensado <span>+ R$ 4,50</span></div>
+          <div class="complemento-item" onclick="toggleComplemento(this)" data-preco="3.50">Paçoca <span>+ R$ 3,50</span></div>
+          <div class="complemento-item" onclick="toggleComplemento(this)" data-preco="5.00">Castanha <span>+ R$ 5,00</span></div>
+          <div class="complemento-item" onclick="toggleComplemento(this)" data-preco="4.00">Choco Ball <span>+ R$ 4,00</span></div>
+        </div>
+      </div>
+
+      <div class="resumo" id="resumo">
+        <h3>Resumo do seu Pedido</h3>
+        <p id="sabor-selecionado">Sabor: Nenhum</p>
+        <p id="tamanho-selecionado">Tamanho: Nenhum</p>
+        <p id="complementos-selecionados">Complementos: Nenhum</p>
+        <p><strong>Total: <span id="total">R$ 0,00</span></strong></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Botão Finalizar Compra -->
+  <button id="btn-finalizar" onclick="finalizarCompra()">✅ Finalizar Compra</button>
+
+  <script>
+    let precoBase = 0;
+    let saborEscolhido = "";
+    let complementosSelecionados = [];
+
+    function irParaCardapio() {
+      document.getElementById('home').style.display = 'none';
+      document.getElementById('cardapio').style.display = 'block';
+      resetarPedido();
+    }
+
+    function voltarParaHome() {
+      document.getElementById('cardapio').style.display = 'none';
+      document.getElementById('home').style.display = 'flex';
+      resetarPedido();
+    }
+
+    function resetarPedido() {
+      precoBase = 0;
+      saborEscolhido = "";
+      complementosSelecionados = [];
+      document.getElementById('tamanhos').style.display = 'none';
+      document.getElementById('titulo-tamanho').style.display = 'none';
+      document.getElementById('complementos').style.display = 'none';
+      document.getElementById('btn-finalizar').style.display = 'none';
+      atualizarResumo();
+    }
+
+    function selecionarSabor(element) {
+      document.querySelectorAll('.sabor-card').forEach(card => card.style.border = 'none');
+      element.style.border = '4px solid #e0b0ff';
+
+      saborEscolhido = element.querySelector('h3').textContent;
+
+      document.getElementById('titulo-tamanho').style.display = 'block';
+      document.getElementById('tamanhos').style.display = 'flex';
+      document.getElementById('sabor-selecionado').textContent = `Sabor: ${saborEscolhido}`;
+
+      atualizarResumo();
+    }
+
+    function selecionarTamanho(element) {
+      document.querySelectorAll('.tamanho-card').forEach(card => card.style.border = 'none');
+      element.style.border = '4px solid #e0b0ff';
+
+      precoBase = parseFloat(element.getAttribute('data-preco'));
+
+      document.getElementById('complementos').style.display = 'block';
+
+      document.getElementById('tamanho-selecionado').textContent = 
+        `Tamanho: ${element.querySelector('h3').textContent} (${element.querySelector('p').textContent})`;
+
+      atualizarResumo();
+    }
+
+    function toggleComplemento(element) {
+      const preco = parseFloat(element.getAttribute('data-preco'));
+      const nome = element.textContent.split('+')[0].trim();
+
+      if (element.classList.contains('selecionado')) {
+        element.classList.remove('selecionado');
+        complementosSelecionados = complementosSelecionados.filter(item => item.nome !== nome);
+      } else {
+        element.classList.add('selecionado');
+        complementosSelecionados.push({ nome: nome, preco: preco });
+      }
+      atualizarResumo();
+    }
+
+    function atualizarResumo() {
+      let total = precoBase;
+      complementosSelecionados.forEach(item => total += item.preco);
+
+      if (complementosSelecionados.length > 0) {
+        const nomes = complementosSelecionados.map(item => item.nome).join(", ");
+        document.getElementById('complementos-selecionados').innerHTML = `Complementos: <strong>${nomes}</strong>`;
+      } else {
+        document.getElementById('complementos-selecionados').innerHTML = `Complementos: <strong>Nenhum</strong>`;
+      }
+
+      document.getElementById('total').textContent = `R$ ${total.toFixed(2).replace('.', ',')}`;
+
+      document.getElementById('btn-finalizar').style.display = (precoBase > 0) ? 'block' : 'none';
+    }
+
+    // ==================== FINALIZAR COMPRA → WHATSAPP ====================
+    function finalizarCompra() {
+      if (precoBase === 0) {
+        alert("Por favor, selecione um tamanho antes de finalizar.");
+        return;
+      }
+
+      const tamanho = document.getElementById('tamanho-selecionado').textContent;
+      const sabor = document.getElementById('sabor-selecionado').textContent;
+      const complementos = document.getElementById('complementos-selecionados').textContent;
+      const total = document.getElementById('total').textContent;
+
+      // Mensagem que será enviada no WhatsApp
+      const mensagem = `Olá! Gostaria de fazer o seguinte pedido:%0A%0A` +
+                       `${sabor}%0A` +
+                       `${tamanho}%0A` +
+                       `${complementos}%0A%0A` +
+                       `Total: ${total}%0A%0A` +
+                       `Pode confirmar por favor?`;
+
+      // Substitua o número abaixo pelo número real da sua açaiteria (com DDD)
+      const numeroWhatsApp = "5562992445020";   // ←←← MUDE AQUI PARA O SEU NÚMERO
+
+      const url = `https://wa.me/${numeroWhatsApp}?text=${mensagem}`;
+
+      window.open(url, '_blank');
+    }
+  </script>
+</body>
+</html>
